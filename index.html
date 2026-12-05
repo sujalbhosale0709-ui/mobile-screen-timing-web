@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>सुजल भोसले - Screen Time & App View Timing</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-light: #334155;
+      --primary: #38bdf8;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #475569;
+      --success: #22c55e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Noto Sans Devanagari, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 1. Welcome Screen */
+    #welcome-screen {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+
+    .welcome-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 36px 26px;
+      max-width: 520px;
+      width: 100%;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--primary);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+
+    .welcome-msg {
+      font-size: 21px;
+      line-height: 1.65;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 28px;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #0f172a;
+      border: none;
+      padding: 14px 34px;
+      font-size: 18px;
+      font-weight: 700;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: 0.2s ease;
+      width: 100%;
+      max-width: 240px;
+    }
+
+    .btn-primary:hover {
+      background: #7dd3fc;
+      transform: translateY(-1px);
+    }
+
+    /* 2. Main Dashboard Screen */
+    #dashboard-screen {
+      display: none;
+      flex-direction: column;
+      min-height: 100vh;
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 14px;
+      gap: 12px;
+    }
+
+    /* Top Corner Bar */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .corner-box {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .corner-label {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .corner-value {
+      font-size: 16px;
+      color: var(--primary);
+      margin-top: 2px;
+    }
+
+    .right-align {
+      text-align: right;
+    }
+
+    /* Big Title Header */
+    .main-heading {
+      text-align: center;
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 12px;
+    }
+
+    .main-heading h1 {
+      font-size: 22px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.3px;
+    }
+
+    .main-heading p {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Direct Open Scrollable PDF Container */
+    .pdf-wrapper {
+      flex: 1;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 64vh;
+    }
+
+    .pdf-status-bar {
+      background: var(--card-light);
+      padding: 8px 14px;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
+
+    #pdf-frame {
+      width: 100%;
+      flex: 1;
+      min-height: 60vh;
+      border: none;
+      background: #ffffff;
+    }
+
+    .no-pdf-box {
+      display: none;
+      flex: 1;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      padding: 28px 20px;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .no-pdf-box p {
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    /* Bottom Navigation Buttons */
+    .nav-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .nav-btn {
+      flex: 1;
+      padding: 12px 14px;
+      font-size: 15px;
+      font-weight: 700;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-light);
+      color: var(--text);
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .nav-btn:hover:not(:disabled) {
+      background: var(--primary);
+      color: #0f172a;
+      border-color: var(--primary);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .today-chip {
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 10px;
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--success);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      cursor: pointer;
+    }
+
+    /* Quick Test / Local Preview Panel */
+    .drive-panel {
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+
+    .drive-toggle {
+      background: none;
+      border: none;
+      color: var(--primary);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .drive-form {
+      display: none;
+      margin-top: 12px;
+      gap: 8px;
+      flex-direction: column;
+    }
+
+    .drive-form input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .drive-save-btn {
+      background: var(--success);
+      color: #052e16;
+      border: none;
+      padding: 10px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    .hint-text {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    @media (max-width: 480px) {
+      .welcome-msg { font-size: 18px; }
+      .main-heading h1 { font-size: 18px; }
+      .corner-value { font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. Welcome Screen -->
+  <div id="welcome-screen">
+    <div class="welcome-box">
+      <div class="badge">DIGITAL WELLBEING LOG</div>
+      <div class="welcome-msg">
+        सुजल भोसले याच्या मोबाईल चा screen time / app view timing म्हणजेच मोबाईल किती वेळ बघितला आणि कोणते ऍप किती वेळ बघितले याचा time
+      </div>
+      <button class="btn-primary" onclick="openDashboard()">पुढे जा ➔</button>
+    </div>
+  </div>
+
+  <!-- 2. Main Dashboard Screen -->
+  <div id="dashboard-screen">
+    <!-- Top Corners: Selected Date & Current Live Time -->
+    <div class="top-bar">
+      <div class="corner-box">
+        <span class="corner-label">तारीख (Date)</span>
+        <span class="corner-value" id="display-date">--/--/----</span>
+      </div>
+      <div class="corner-box right-align">
+        <span class="corner-label">आताची वेळ (Live Time)</span>
+        <span class="corner-value" id="display-time">--:--:--</span>
+      </div>
+    </div>
+
+    <!-- Big Heading -->
+    <div class="main-heading">
+      <h1>सुजल भोसले - स्क्रीन टाइम रिपोर्ट</h1>
+      <p id="day-status-text">आजचा अहवाल (खाली स्क्रोल करा)</p>
+    </div>
+
+    <!-- Direct Open PDF Viewer -->
+    <div class="pdf-wrapper">
+      <div class="pdf-status-bar">
+        <span id="pdf-label">📄 PDF रिपोर्ट</span>
+        <span id="source-badge" style="color: #38bdf8; font-weight: 600;">Google Drive Sync</span>
+      </div>
+      <iframe id="pdf-frame" src="" allow="autoplay"></iframe>
+      <div class="no-pdf-box" id="no-pdf-box">
+        <p id="no-pdf-msg">या तारखेसाठी अद्याप PDF लिंक जोडलेली नाही.</p>
+        <p style="font-size: 13px;">GitHub वरील <b>pdfs.json</b> फाईलमध्ये या तारखेची पूर्ण Drive लिंक टाकल्यास ती सर्व मोबाईलवर दिसेल.</p>
+      </div>
+    </div>
+
+    <!-- Navigation Buttons (मागे / आज / पुढे) -->
+    <div class="nav-controls">
+      <button class="nav-btn" id="prev-btn" onclick="changeDate(-1)">⬅️ मागे (काल)</button>
+      <button class="today-chip" onclick="goToday()">आज</button>
+      <button class="nav-btn" id="next-btn" onclick="changeDate(1)" disabled>पुढे ➡️</button>
+    </div>
+
+    <!-- Local Quick Test Panel -->
+    <div class="drive-panel">
+      <button class="drive-toggle" onclick="toggleDriveForm()">
+        <span>⚙️ तात्पुरती लिंक तपासा (फक्त या फोनसाठी)</span>
+        <span id="toggle-arrow">▼</span>
+      </button>
+      <div class="drive-form" id="drive-form">
+        <p class="hint-text">
+          सर्व मोबाईलवर कायमस्वरूपी दिसण्यासाठी GitHub मधील <b>pdfs.json</b> मध्ये तारीख व पूर्ण Drive लिंक सेव्ह करा. तात्पुरते तपासण्यासाठी खाली लिंक पेस्ट करा:
+        </p>
+        <input type="text" id="drive-input" placeholder="उदा. https://drive.google.com/file/d/1A2B3C.../view?usp=drivesdk" />
+        <button class="drive-save-btn" onclick="saveDriveLink()">तपासा आणि सेव्ह करा</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let CLOUD_DRIVE_PDFS = {};
+
+    // आजची तारीख (Local System Date)
+    function getTodayMidnight() {
+      const now = new Date();
+      return new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    }
+
+    let selectedDate = getTodayMidnight();
+
+    // Welcome Screen मधून Dashboard वर जाणे
+    function openDashboard() {
+      document.getElementById("welcome-screen").style.display = "none";
+      document.getElementById("dashboard-screen").style.display = "flex";
+      updateClock();
+      setInterval(updateClock, 1000);
+      loadCloudPdfs();
+    }
+
+    // GitHub वरच्या pdfs.json मधून सर्व मोबाईलसाठी डेटा लोड करणे
+    async function loadCloudPdfs() {
+      try {
+        const res = await fetch("pdfs.json?t=" + Date.now());
+        if (res.ok) {
+          CLOUD_DRIVE_PDFS = await res.json();
+        }
+      } catch (e) {
+        console.log("pdfs.json लोड करताना अडचण:", e);
+      }
+      renderDateView();
+    }
+
+    // वरच्या कोपऱ्यात आताची लाइव्ह वेळ (Live Clock)
+    function updateClock() {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString("mr-IN", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true
+      });
+      document.getElementById("display-time").textContent = timeStr;
+    }
+
+    // YYYY-MM-DD की तयार करणे
+    function formatKey(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    // मराठीत तारीख दाखवणे (DD/MM/YYYY)
+    function formatDisplayDate(dateObj) {
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const y = dateObj.getFullYear();
+      return `${d}/${m}/${y}`;
+    }
+
+    // Google Drive च्या पूर्ण लिंकमधून किंवा ID मधून File ID काढणे
+    function extractDriveId(input) {
+      if (!input) return "";
+      const trimmed = input.trim();
+      const match = trimmed.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      if (match && match[1]) return match[1];
+      const idParam = trimmed.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (idParam && idParam[1]) return idParam[1];
+      return trimmed;
+    }
+
+    // निवडलेल्या तारखेचा डेटा आणि PDF दाखवणे
+    function renderDateView() {
+      const today = getTodayMidnight();
+      const dateKey = formatKey(selectedDate);
+      document.getElementById("display-date").textContent = formatDisplayDate(selectedDate);
+
+      // आजच्या तारखेच्या पुढे जाता येणार नाही याची खात्री
+      const isToday = selectedDate.getTime() >= today.getTime();
+      document.getElementById("next-btn").disabled = isToday;
+
+      // दिवसाचा स्टेटस मेसेज
+      const diffDays = Math.round((today - selectedDate) / (1000 * 60 * 60 * 24));
+      const statusText = document.getElementById("day-status-text");
+      if (diffDays === 0) {
+        statusText.textContent = "आजचा स्क्रीन टाइम अहवाल (खाली स्क्रोल करा)";
+      } else if (diffDays === 1) {
+        statusText.textContent = "कालचा स्क्रीन टाइम अहवाल";
+      } else if (diffDays === 2) {
+        statusText.textContent = "परवाचा स्क्रीन टाइम अहवाल";
+      } else {
+        statusText.textContent = `${diffDays} दिवसांपूर्वीचा स्क्रीन टाइम अहवाल`;
+      }
+
+      // आधी GitHub वरील pdfs.json तपासा, नंतर फोनमधील तात्पुरती लिंक तपासा
+      const localSaved = JSON.parse(localStorage.getItem("sujal_drive_pdfs") || "{}");
+      const rawLinkOrId = CLOUD_DRIVE_PDFS[dateKey] || localSaved[dateKey];
+      const fileId = extractDriveId(rawLinkOrId);
+
+      const iframe = document.getElementById("pdf-frame");
+      const noPdfBox = document.getElementById("no-pdf-box");
+
+      if (fileId) {
+        // Google Drive Direct Preview Embed URL (बिना टच थेट उघडण्यासाठी)
+        iframe.src = `https://drive.google.com/file/d/${fileId}/preview`;
+        iframe.style.display = "block";
+        noPdfBox.style.display = "none";
+      } else {
+        iframe.src = "";
+        iframe.style.display = "none";
+        noPdfBox.style.display = "flex";
+      }
+    }
+
+    // मागे किंवा पुढे तारीख बदलणे
+    function changeDate(days) {
+      const today = getTodayMidnight();
+      const candidate = new Date(selectedDate);
+      candidate.setDate(candidate.getDate() + days);
+
+      if (candidate.getTime() > today.getTime()) {
+        return;
+      }
+
+      selectedDate = candidate;
+      renderDateView();
+    }
+
+    // थेट आजच्या तारखेवर येणे
+    function goToday() {
+      selectedDate = getTodayMidnight();
+      renderDateView();
+    }
+
+    // तात्पुरता फॉर्म उघडणे/बंद करणे
+    function toggleDriveForm() {
+      const form = document.getElementById("drive-form");
+      const arrow = document.getElementById("toggle-arrow");
+      if (form.style.display === "flex") {
+        form.style.display = "none";
+        arrow.textContent = "▼";
+      } else {
+        form.style.display = "flex";
+        arrow.textContent = "▲";
+      }
+    }
+
+    // तात्पुरती लिंक सेव्ह करणे
+    function saveDriveLink() {
+      const raw = document.getElementById("drive-input").value;
+      if (!raw.trim()) {
+        alert("कृपया आधी Google Drive ची पूर्ण लिंक टाका.");
+        return;
+      }
+
+      const dateKey = formatKey(selectedDate);
+      const localSaved = JSON.parse(localStorage.getItem("sujal_drive_pdfs") || "{}");
+      localSaved[dateKey] = raw.trim();
+      localStorage.setItem("sujal_drive_pdfs", JSON.stringify(localSaved));
+
+      document.getElementById("drive-input").value = "";
+      renderDateView();
+      alert(`तारीख ${formatDisplayDate(selectedDate)} साठी लिंक सेव्ह झाली आहे!`);
+    }
+  </script>
+</body>
+</html>
